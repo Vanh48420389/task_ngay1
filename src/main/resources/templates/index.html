@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Personal Todo App</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .container { max-width: 800px; margin: auto; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="date"], select { width: 100%; padding: 8px; box-sizing: border-box; }
+        .error { color: red; font-size: 0.9em; display: block; margin-top: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #f4f4f4; }
+        button { padding: 10px 15px; background-color: #28a745; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Thêm Công Việc Mới</h2>
+
+    <form th:action="@{/add}" th:object="${todo}" method="post">
+        <div class="form-group">
+            <label>Nội dung công việc:</label>
+            <input type="text" th:field="*{content}" placeholder="Nhập việc cần làm..." />
+            <span th:if="${#fields.hasErrors('content')}" th:errors="*{content}" class="error"></span>
+        </div>
+
+        <div class="form-group">
+            <label>Ngày hết hạn:</label>
+            <input type="date" th:field="*{dueDate}" />
+            <span th:if="${#fields.hasErrors('dueDate')}" th:errors="*{dueDate}" class="error"></span>
+        </div>
+
+        <div class="form-group">
+            <label>Mức độ ưu tiên:</label>
+            <select th:field="*{priority}">
+                <option value="LOW">Thấp</option>
+                <option value="NORMAL" selected>Bình thường</option>
+                <option value="HIGH">Cao</option>
+            </select>
+        </div>
+
+        <button type="submit">Lưu Công Việc</button>
+    </form>
+
+    <hr style="margin: 30px 0;">
+
+    <h2>Danh sách Công Việc</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nội dung</th>
+            <th>Ngày hết hạn</th>
+            <th>Trạng thái</th>
+            <th>Ưu tiên</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="t : ${todos}">
+            <td th:text="${t.id}"></td>
+            <td th:text="${t.content}"></td>
+            <td th:text="${t.dueDate}"></td>
+            <td th:text="${t.status}"></td>
+            <td th:text="${t.priority}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(todos)}">
+            <td colspan="5" style="text-align: center;">Chưa có công việc nào!</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
