@@ -7,10 +7,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/")
@@ -28,15 +28,44 @@ public class TodoController {
         return "index";
     }
 
-    @PostMapping("/add")
-    public String addTodo(@Valid @ModelAttribute("todo") Todo todo,
-                          BindingResult bindingResult,
-                          Model model) {
+    @PostMapping("/save")
+    public String saveTodo(@Valid @ModelAttribute("todo") Todo todo,
+                           BindingResult bindingResult,
+                           Model model,
+                           RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("todos", todoRepository.findAll());
             return "index";
         }
+
         todoRepository.save(todo);
+        // Flash Attribute (Rubric 5)
+        redirectAttributes.addFlashAttribute("message", "Thao tác thành công!");
+        return "redirect:/";
+    }
+
+    @GetMapping("/edit/{id}")
+    public String showEditForm(@PathVariable("id") Long id, Model model, RedirectAttributes redirectAttributes) {
+        Optional<Todo> todoOpt = todoRepository.findById(id);
+
+        if (todoOpt.isPresent()) {
+            model.addAttribute("todo", todoOpt.get());
+            model.addAttribute("todos", todoRepository.findAll());
+            return "index";
+        } else {
+            redirectAttributes.addFlashAttribute("error", "Không tìm thấy bản ghi!");
+            return "redirect:/";
+        }
+    }
+
+    @GetMapping("/delete/{id}")
+    public String deleteTodo(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+        if (todoRepository.existsById(id)) {
+            todoRepository.deleteById(id);
+            redirectAttributes.addFlashAttribute("message", "Đã xóa công việc thành công");
+        } else {
+            redirectAttributes.addFlashAttribute("error", " Công việc không tồn tại");
+        }
         return "redirect:/";
     }
 }

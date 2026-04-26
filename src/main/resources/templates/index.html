@@ -15,13 +15,26 @@
         th { background-color: #f4f4f4; }
         button { padding: 10px 15px; background-color: #28a745; color: white; border: none; cursor: pointer; }
         button:hover { background-color: #218838; }
+        /* CSS cho Flash Messages */
+        .alert-success { background-color: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .alert-danger { background-color: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .btn-action { padding: 5px 10px; text-decoration: none; color: white; border-radius: 3px; font-size: 14px;}
+        .btn-edit { background-color: #007bff; }
+        .btn-delete { background-color: #dc3545; }
     </style>
 </head>
 <body>
 <div class="container">
-    <h2>Thêm Công Việc Mới</h2>
 
-    <form th:action="@{/add}" th:object="${todo}" method="post">
+    <div th:if="${message}" class="alert-success" th:text="${message}"></div>
+    <div th:if="${error}" class="alert-danger" th:text="${error}"></div>
+
+    <h2 th:text="${todo.id == null ? 'Thêm Công Việc Mới' : 'Cập Nhật Công Việc'}"></h2>
+
+    <form th:action="@{/save}" th:object="${todo}" method="post">
+
+        <input type="hidden" th:field="*{id}" />
+
         <div class="form-group">
             <label>Nội dung công việc:</label>
             <input type="text" th:field="*{content}" placeholder="Nhập việc cần làm..." />
@@ -38,12 +51,13 @@
             <label>Mức độ ưu tiên:</label>
             <select th:field="*{priority}">
                 <option value="LOW">Thấp</option>
-                <option value="NORMAL" selected>Bình thường</option>
+                <option value="NORMAL">Bình thường</option>
                 <option value="HIGH">Cao</option>
             </select>
         </div>
 
-        <button type="submit">Lưu Công Việc</button>
+        <button type="submit" th:text="${todo.id == null ? 'Lưu Công Việc' : 'Cập Nhật'}"></button>
+        <a th:if="${todo.id != null}" th:href="@{/}" style="margin-left: 10px; text-decoration: none;">Hủy</a>
     </form>
 
     <hr style="margin: 30px 0;">
@@ -57,6 +71,7 @@
             <th>Ngày hết hạn</th>
             <th>Trạng thái</th>
             <th>Ưu tiên</th>
+            <th>Hành động</th>
         </tr>
         </thead>
         <tbody>
@@ -66,9 +81,16 @@
             <td th:text="${t.dueDate}"></td>
             <td th:text="${t.status}"></td>
             <td th:text="${t.priority}"></td>
+            <td>
+                <a th:href="@{/edit/{id}(id=${t.id})}" class="btn-action btn-edit">Sửa</a>
+
+                <a th:href="@{/delete/{id}(id=${t.id})}"
+                   class="btn-action btn-delete"
+                   onclick="return confirm('Bạn có chắc chắn muốn xóa công việc này không?');">Xóa</a>
+            </td>
         </tr>
         <tr th:if="${#lists.isEmpty(todos)}">
-            <td colspan="5" style="text-align: center;">Chưa có công việc nào!</td>
+            <td colspan="6" style="text-align: center;">Chưa có công việc nào!</td>
         </tr>
         </tbody>
     </table>
